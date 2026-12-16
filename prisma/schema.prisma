@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ExperienceStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BookingStatus {
+  HELD
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+  MANUAL_REVIEW
+}
+
+enum PaymentProvider {
+  MPESA_STK
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model Organization {
+  id                String               @id @default(cuid())
+  slug              String               @unique
+  name              String
+  config            Json
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  domains           OrganizationDomain[]
+  categories        ExperienceCategory[]
+  providers         ExperienceProvider[]
+  experiences       Experience[]
+  productCategories ProductCategory[]
+  products          Product[]
+  bookings          Booking[]
+  payments          PaymentAttempt[]
+}
+
+model OrganizationDomain {
+  id        String       @id @default(cuid())
+  orgId     String
+  host      String       @unique
+  isPrimary Boolean      @default(false)
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+}
+
+model ExperienceCategory {
+  id          String       @id @default(cuid())
+  orgId       String
+  slug        String
+  name        String
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  experiences Experience[]
+
+  @@unique([orgId, slug])
+}
+
+model ExperienceProvider {
+  id                  String       @id @default(cuid())
+  orgId               String
+  displayName         String
+  isCommunityOperated Boolean      @default(false)
+  contactPhone        String?
+  contactEmail        String?
+  org                 Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  experiences         Experience[]
+  products            Product[]
+
+  @@index([orgId])
+}
+
+model Experience {
+  id                 String              @id @default(cuid())
+  orgId              String
+  categoryId         String
+  providerId         String
+  slug               String
+  title              String
+  description        String
+  location           String?
+  durationMin        Int
+  priceMinor         Int?
+  currency           String              @default("KES")
+  capacity           Int
+  requirements       String?
+  cancellationPolicy String?
+  featured           Boolean             @default(false)
+  status             ExperienceStatus    @default(DRAFT)
+  deletedAt          DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  org                Organization        @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  category           ExperienceCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  provider           ExperienceProvider  @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  media              ExperienceMedia[]
+  sessions           ExperienceSession[]
+  bookings           Booking[]
+
+  @@unique([orgId, slug])
+  @@index([orgId, status, deletedAt])
+}
+
+model ExperienceMedia {
+  id           String     @id @default(cuid())
+  experienceId String
+  url          String
+  alt          String?
+  position     Int        @default(0)
+  experience   Experience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+
+  @@index([experienceId, position])
+}
+
+model ExperienceSession {
+  id           String        @id @default(cuid())
+  experienceId String
+  startsAt     DateTime
+  endsAt       DateTime
+  status       SessionStatus @default(SCHEDULED)
+  experience   Experience    @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  bookings     Booking[]
+
+  @@index([experienceId, status, startsAt])
+}
+
+model Booking {
+  id             String            @id @default(cuid())
+  orgId          String
+  experienceId   String
+  sessionId      String
+  reference      String            @unique
+  idempotencyKey String
+  accessToken    String            @unique
+  status         BookingStatus     @default(HELD)
+  quantity       Int
+  unitPriceMinor Int
+  totalMinor     Int
+  currency       String            @default("KES")
+  guestName      String
+  guestPhone     String
+  guestEmail     String?
+  holdExpiresAt  DateTime
+  confirmedAt    DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  org            Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  experience     Experience        @relation(fields: [experienceId], references: [id], onDelete: Restrict)
+  session        ExperienceSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  payments       PaymentAttempt[]
+
+  @@unique([orgId, idempotencyKey])
+  @@index([sessionId, status, holdExpiresAt])
+  @@index([orgId, status, createdAt])
+}
+
+model PaymentAttempt {
+  id                 String          @id @default(cuid())
+  orgId              String
+  bookingId          String
+  provider           PaymentProvider @default(MPESA_STK)
+  status             PaymentStatus   @default(INITIATED)
+  amountMinor        Int
+  currency           String          @default("KES")
+  phoneNumber        String
+  merchantRequestId  String?
+  checkoutRequestId  String?         @unique
+  mpesaReceiptNumber String?         @unique
+  resultCode         Int?
+  resultDesc         String?
+  rawCallback        Json?
+  completedAt        DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  org                Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  booking            Booking         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, createdAt])
+}
+
+model ProductCategory {
+  id       String       @id @default(cuid())
+  orgId    String
+  slug     String
+  name     String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@unique([orgId, slug])
+}
+
+model Product {
+  id             String             @id @default(cuid())
+  orgId          String
+  categoryId     String
+  providerId     String
+  slug           String
+  title          String
+  description    String
+  unitLabel      String             @default("per item")
+  priceMinor     Int?
+  currency       String             @default("KES")
+  stockQty       Int                @default(0)
+  pickupLocation String?
+  featured       Boolean            @default(false)
+  status         ProductStatus      @default(DRAFT)
+  deletedAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  org            Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  category       ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  provider       ExperienceProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  media          ProductMedia[]
+
+  @@unique([orgId, slug])
+  @@index([orgId, status, deletedAt])
+}
+
+model ProductMedia {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  position  Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+}
