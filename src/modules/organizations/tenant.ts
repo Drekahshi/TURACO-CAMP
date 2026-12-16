@@ -20,11 +20,19 @@ export const resolveTenantByHost = cache(async (rawHost: string): Promise<Tenant
     include: { org: { include: { domains: true } } },
   });
   if (!row) return null;
+  const configResult = tenantConfigSchema.safeParse(row.org.config);
+  if (!configResult.success) {
+    console.error(
+      `[tenant] Invalid config for org "${row.org.slug}":`,
+      configResult.error.flatten()
+    );
+    return null;
+  }
   return {
     id: row.org.id,
     slug: row.org.slug,
     name: row.org.name,
     primaryHost: row.org.domains.find((d) => d.isPrimary)?.host ?? null,
-    config: tenantConfigSchema.parse(row.org.config),
+    config: configResult.data,
   };
 });

@@ -53,10 +53,9 @@ export async function listCatalog(orgId: string, p: CatalogParams) {
     ...(p.category ? { category: { slug: p.category } } : {}),
     ...(p.q
       ? {
-          // SQLite LIKE is case-insensitive for ASCII; Prisma's `mode: "insensitive"` is Postgres-only.
           OR: [
-            { title: { contains: p.q } },
-            { description: { contains: p.q } },
+            { title: { contains: p.q, ...(process.env.DATABASE_URL?.startsWith("postgresql") ? { mode: "insensitive" as const } : {}) } },
+            { description: { contains: p.q, ...(process.env.DATABASE_URL?.startsWith("postgresql") ? { mode: "insensitive" as const } : {}) } },
           ],
         }
       : {}),

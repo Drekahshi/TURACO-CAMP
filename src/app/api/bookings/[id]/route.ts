@@ -40,19 +40,24 @@ export async function GET(
     const lastQueried = lastStkQueryByCheckout.get(latestPayment.checkoutRequestId) ?? 0;
     if (nowMs - lastQueried > 10_000) {
       lastStkQueryByCheckout.set(latestPayment.checkoutRequestId, nowMs);
-      const queried = await queryStkStatus(latestPayment.checkoutRequestId);
-      if (queried.status === "SETTLED") {
-        await reconcileStkCallback({
-          Body: {
-            stkCallback: {
-              MerchantRequestID: latestPayment.id,
-              CheckoutRequestID: latestPayment.checkoutRequestId,
-              ResultCode: queried.resultCode,
-              ResultDesc: queried.resultDesc,
+      try {
+        const queried = await queryStkStatus(latestPayment.checkoutRequestId);
+        if (queried.status === "SETTLED") {
+          await reconcileStkCallback({
+            Body: {
+              stkCallback: {
+                MerchantRequestID: latestPayment.id,
+                CheckoutRequestID: latestPayment.checkoutRequestId,
+                ResultCode: queried.resultCode,
+                ResultDesc: queried.resultDesc,
+              },
             },
-          },
-        });
-        booking = (await getAuthorizedBooking(tenant.id, id, token)) ?? booking;
+          });
+          booking = (await getAuthorizedBooking(tenant.id, id, token)) ?? booking;
+        }
+      } catch (err) {
+        // Opportunistic reconciliation — log and fall through to return stale booking data.
+        console.error("[booking poll] STK reconciliation error:", err);
       }
     }
   }

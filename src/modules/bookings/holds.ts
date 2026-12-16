@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/client";
 import { normalizeKenyanPhone } from "@/modules/payments/mpesa/phone";
 import { runWithSessionLock } from "./locking";
-import { computeBookingTotalMinor, minorToWholeKes } from "./pricing";
+import { computeBookingTotalMinor } from "./pricing";
 import { getReservedSeatsBySession } from "./queries";
 
 export const createHoldInputSchema = z.object({
@@ -154,7 +154,15 @@ export async function createBookingHold(
     }
 
     const totalMinor = computeBookingTotalMinor(session.experience.priceMinor, input.quantity);
-    minorToWholeKes(totalMinor);
+    // Validate the total is a whole-shilling amount (required by M-PESA).
+    if (totalMinor % 100 !== 0) {
+      return {
+        ok: false,
+        status: 409,
+        code: "NOT_BOOKABLE",
+        error: "Booking total must be a whole shilling amount.",
+      };
+    }
 
     const reservedMap = await getReservedSeatsBySession(tx, [session.id], now);
     const taken = reservedMap.get(session.id) ?? 0;

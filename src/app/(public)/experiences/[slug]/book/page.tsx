@@ -63,6 +63,9 @@ export default async function BookPage({ params, searchParams }: P) {
     e.sessions.map((s) => s.id)
   );
 
+  // e.priceMinor is guaranteed non-null by the guard above; narrow the type explicitly.
+  const priceMinor: number = e.priceMinor;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-[var(--ink-soft)]">
@@ -85,7 +88,7 @@ export default async function BookPage({ params, searchParams }: P) {
           location: e.location,
           durationLabel: formatDuration(e.durationMin),
           capacity: e.capacity,
-          priceMinor: e.priceMinor,
+          priceMinor: priceMinor,
           currency: e.currency,
           sessions: e.sessions.map((s) => ({
             id: s.id,
