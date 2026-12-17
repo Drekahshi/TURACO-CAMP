@@ -67,3 +67,12 @@ body::before {
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .hero-reveal { animation: rise .8s ease-out both; } }
 @media (prefers-reduced-motion: reduce) { .hero-bg-media { transform: none !important; } }
+
+/* Mobile bird glide — a slow upward drift on mount so the crest comes into view */
+@keyframes bird-glide {
+  from { transform: translate3d(0, 18px, 0) scale(1.0);   filter: brightness(0.92) saturate(0.9); }
+  to   { transform: translate3d(0,  0px, 0) scale(1.045); filter: brightness(1.05) saturate(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .hero-bird-glide { animation: bird-glide 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
+}
