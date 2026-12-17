@@ -6,8 +6,11 @@ import { Footer } from "./footer";
 export function navFor(tenant: Tenant): NavItem[] {
   const items: NavItem[] = [{ label: "Experiences", href: "/#experiences" }];
   if (tenant.config.modules.products) items.push({ label: "Products", href: "/products" });
-  if (tenant.config.modules.publishing) items.push({ label: "Stories", href: "/#stories" });
-  items.push({ label: "About", href: "/#about" }, { label: "Contact", href: "/#contact" });
+  items.push(
+    { label: "About", href: "/#about" },
+    { label: "Hub", href: "/#hub" },
+    { label: "Contact", href: "/#contact" }
+  );
   return items;
 }
 

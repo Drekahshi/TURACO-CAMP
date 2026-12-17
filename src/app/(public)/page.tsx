@@ -7,7 +7,7 @@ import { Hero } from "@/components/marketplace/hero";
 import { FeaturedExperiences } from "@/components/marketplace/featured-experiences";
 import { Catalog } from "@/components/marketplace/catalog";
 import { FeaturedProducts } from "@/components/products/featured-products";
-import { AboutSection, ContactSection, StoriesPreview } from "@/components/marketplace/info-sections";
+import { AboutSection, HubSection, ContactSection } from "@/components/marketplace/info-sections";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -34,8 +34,8 @@ export default async function HomePage({ searchParams }: { searchParams: SP }) {
       {showFeatured && <FeaturedExperiences items={featured} />}
       <Catalog orgId={tenant.id} params={params} categories={categories} basePath="/" anchor="experiences" />
       {tenant.config.modules.products && <FeaturedProducts items={featuredProducts} />}
-      {tenant.config.modules.publishing && <StoriesPreview />}
       <AboutSection tenant={tenant} />
+      <HubSection />
       <ContactSection tenant={tenant} />
     </>
   );
