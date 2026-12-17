@@ -69,20 +69,6 @@ body::before {
 @media (prefers-reduced-motion: reduce) { .hero-bg-media { transform: none !important; } }
 
 /* ── Hero bird animation ─────────────────────────────────────────────────────
-   Sequence (mobile):
-     1. bird-zoom-out  (0 → 1.8s) — starts zoomed in at scale(1.12), eases out
-        to natural scale(1.0). No zoom-in at any point.
-     2. bird-hover-glide (fires via JS after zoom-out settles at ~2s) — gentle
-        upward drift + brightness/saturation bloom. No scale change.
-   Desktop: hover handled entirely by group-hover Tailwind classes on the section.
+   Zoom-out and hover-glide are handled via JS state + Tailwind transitions
+   in hero-parallax.tsx. Only the page-enter rise animation lives here.
 ─────────────────────────────────────────────────────────────────────────── */
-@keyframes bird-zoom-out {
-  from { transform: scale(1.12); filter: brightness(0.88) saturate(0.85); }
-  to   { transform: scale(1.0);  filter: brightness(1.0)  saturate(1.0);  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
-  .hero-bird-zoom-out {
-    animation: bird-zoom-out 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-  }
-}

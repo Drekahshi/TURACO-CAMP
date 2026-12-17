@@ -2,53 +2,42 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Hero bird — Hartlaub's Turaco photo.
- *
- * Animation sequence (mobile, respects prefers-reduced-motion):
- *   1. CSS  bird-zoom-out  (0.15s delay, 1.8s duration)
- *      Bird starts at scale(1.12) and eases out to scale(1.0). No zoom-in.
- *
- *   2. JS   gliding state  (fires 2.2s after mount — after zoom-out settles)
- *      Gentle upward translate + brightness/saturation bloom via CSS transition.
- *      Scale stays at 1.0 throughout.
- *
- * Desktop: parallax on scroll + group-hover glide on the parent section.
- */
 export function HeroParallaxMedia() {
-  const layerRef = useRef<HTMLDivElement>(null);
-  const [gliding, setGliding] = useState(false);
+  const layerRef  = useRef<HTMLDivElement>(null);
+  const [zoomed, setZoomed]   = useState(true);  // starts zoomed in
+  const [gliding, setGliding] = useState(false); // hover-glide fires after zoom-out
 
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setZoomed(false);
+      return;
+    }
+
     const el = layerRef.current;
-    if (!el) return;
-
-    const reduced  = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
-
-    if (reduced) return;
 
     // ── Scroll parallax ───────────────────────────────────────────────────
     let rafId = 0;
     const updateParallax = () => {
       rafId = 0;
-      const y = Math.min(window.scrollY, 700);
-      el.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
+      if (!el) return;
+      const y = Math.min(window.scrollY, 600);
+      el.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0)`;
     };
     const onScroll = () => { if (!rafId) rafId = requestAnimationFrame(updateParallax); };
     updateParallax();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // ── Mobile hover-glide (fires after zoom-out settles) ─────────────────
-    // zoom-out: 0.15s delay + 1.8s duration = 1.95s → fire glide at 2.2s
-    let glideTimer: ReturnType<typeof setTimeout>;
-    if (isMobile) {
-      glideTimer = setTimeout(() => setGliding(true), 2200);
-    }
+    // ── Zoom-out: start zoomed, ease to natural after 120ms ──────────────
+    const zoomTimer  = setTimeout(() => setZoomed(false), 120);
+
+    // ── Glide: fires after zoom-out finishes (120ms + 1600ms transition) ─
+    const glideTimer = setTimeout(() => setGliding(true), 1900);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(zoomTimer);
       clearTimeout(glideTimer);
     };
   }, []);
@@ -59,91 +48,76 @@ export function HeroParallaxMedia() {
       aria-hidden="true"
       className="hero-bg-media pointer-events-none absolute inset-0 will-change-transform"
     >
-      {/* ── Bird image ── */}
+      {/* ── Bird image ─────────────────────────────────────────────────────
+          460×615 portrait. Object position keeps the crest + full body
+          visible — the bird is the hero, not wallpaper.
+
+          Mobile : fills full section, positioned centre-right so the
+                   bird body is in the right 55% of the frame.
+          Desktop: same but we let the CSS split in hero.tsx give it space.
+      ──────────────────────────────────────────────────────────────────── */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/turaco-bird.jpg"
         alt=""
         className={[
-          // Base — covers full layer, crest centred
-          "absolute inset-0 h-full w-full object-cover object-[center_22%]",
-
-          // ① Zoom-out CSS animation (mobile only via the class, desktop ignores it)
-          "hero-bird-zoom-out",
-
-          // ② Hover-glide transition — no scale, only translate + filter
-          //    duration-[1600ms] so the drift is slow and cinematic
-          "transition-[transform,filter,brightness,opacity] duration-[1600ms] ease-out",
-
-          // Mobile base opacity
-          "opacity-90",
-
-          // ② Glide state: upward drift, brightness/saturation bloom, NO scale
-          gliding
-            ? "translate-y-[-10px] brightness-105 saturate-[1.14]"
-            : "translate-y-0     brightness-100 saturate-100",
-
-          // Desktop overrides — right-anchored, opacity lower until group-hover
-          "md:translate-y-0 md:object-right-top md:opacity-80",
-          "md:group-hover:translate-y-[-6px] md:group-hover:brightness-105",
-          "md:group-hover:saturate-[1.18] md:group-hover:opacity-100",
-        ].join(" ")}
+          "absolute inset-0 h-full w-full",
+          // Keep the whole bird visible — don't crop to a sliver
+          "object-contain object-right-top",
+          // Zoom-out: start at 1.1 → settle at 1.0
+          "transition-[transform,filter] duration-[1600ms] ease-out",
+          zoomed
+            ? "scale-110 brightness-90 saturate-90"
+            : "scale-100 brightness-100 saturate-100",
+          // Glide after zoom-out: upward drift + colour bloom, no scale change
+          gliding ? "-translate-y-2 brightness-[1.06] saturate-[1.15]" : "",
+          // Desktop group-hover glide
+          "md:group-hover:-translate-y-3 md:group-hover:brightness-[1.07] md:group-hover:saturate-[1.2]",
+        ].filter(Boolean).join(" ")}
       />
 
-      {/* ── Gradient masks ── */}
+      {/* ── Gradient masks ─────────────────────────────────────────────────
+          Goal: text stays readable, bird stays VISIBLE.
+          Use a single directional gradient on each side — not stacked layers.
+      ──────────────────────────────────────────────────────────────────── */}
 
-      {/* Mobile — readable text over bird */}
-      <div
-        className="absolute inset-0 md:hidden"
-        style={{
-          background: [
-            "linear-gradient(to bottom,",
-            "  rgba(19,56,38,0.70) 0%,",
-            "  rgba(19,56,38,0.16) 28%,",
-            "  rgba(19,56,38,0.50) 62%,",
-            "  rgba(19,56,38,0.95) 88%)",
-          ].join(""),
-        }}
-      />
-
-      {/* Desktop — left-edge feather blends portrait into green bg */}
-      <div
-        className="absolute inset-0 hidden md:block"
-        style={{
-          background: [
-            "linear-gradient(to right,",
-            "  #133826 0%,",
-            "  rgba(19,56,38,0.78) 16%,",
-            "  rgba(19,56,38,0.22) 36%,",
-            "  transparent 56%)",
-          ].join(""),
-        }}
-      />
-
-      {/* Shared top + bottom feathering */}
+      {/* Left mask — covers text area, fades out before the bird */}
       <div
         className="absolute inset-0"
         style={{
-          background: [
-            "linear-gradient(to bottom,",
-            "  rgba(19,56,38,0.28) 0%,",
-            "  transparent 15%,",
-            "  transparent 65%,",
-            "  rgba(19,56,38,0.95) 100%)",
-          ].join(""),
+          background:
+            "linear-gradient(to right, rgba(19,56,38,0.96) 0%, rgba(19,56,38,0.82) 28%, rgba(19,56,38,0.35) 52%, transparent 72%)",
         }}
       />
 
-      {/* Warm cream/orange rim glow — mirrors bird's crest tones */}
+      {/* Bottom mask — forest floor blends with ridge SVG */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-48"
+        style={{
+          background:
+            "linear-gradient(to bottom, transparent 0%, rgba(19,56,38,0.92) 100%)",
+        }}
+      />
+
+      {/* Top mask — thin vignette so header border reads cleanly */}
+      <div
+        className="absolute inset-x-0 top-0 h-24"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(19,56,38,0.55) 0%, transparent 100%)",
+        }}
+      />
+
+      {/* Warm glow around the bird — mirrors crest & turacin colours */}
       <div
         className={[
           "absolute inset-0 transition-opacity duration-[1200ms]",
-          gliding ? "opacity-[0.28]" : "opacity-[0.14]",
-          "md:opacity-[0.14] md:group-hover:opacity-[0.38]",
+          gliding ? "opacity-40" : "opacity-20",
+          "md:opacity-20 md:group-hover:opacity-50",
         ].join(" ")}
         style={{
           background:
-            "radial-gradient(circle at 68% 26%, rgba(235,207,173,0.35) 0%, rgba(200,82,27,0.18) 32%, transparent 60%)",
+            "radial-gradient(ellipse 55% 65% at 78% 38%, rgba(235,207,173,0.38) 0%, rgba(200,82,27,0.22) 40%, transparent 70%)",
         }}
       />
     </div>
