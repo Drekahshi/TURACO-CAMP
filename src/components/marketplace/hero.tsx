@@ -10,10 +10,9 @@ type Props = {
 export function Hero({ title, subtitle, categories }: Props) {
   return (
     <section className="group on-dark relative overflow-hidden bg-[var(--brand)] text-white">
-      {/* Crisp right-anchored Turaco bird background with scroll parallax + hover reveal */}
+      {/* Right-anchored Turaco bird with scroll parallax and hover reveal */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <HeroParallaxMedia />
-        {/* Warm old-cream and burnt-orange rim glow that blooms subtly around the bird on hover */}
         <div
           className="absolute inset-0 opacity-20 transition-opacity duration-700 group-hover:opacity-45"
           style={{
@@ -23,7 +22,7 @@ export function Hero({ title, subtitle, categories }: Props) {
         />
       </div>
 
-      {/* Turaco violet-cobalt, hot-pink & burnt-orange wing feather layers over forest green & sage ridges */}
+      {/* Turaco wing-feather colour layers over forest ridges */}
       <svg aria-hidden viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <g
           transform="translate(940 36) rotate(28)"
@@ -49,39 +48,37 @@ export function Hero({ title, subtitle, categories }: Props) {
         <h1 className="font-display hero-reveal mt-4 max-w-xl text-4xl font-semibold leading-[1.06] drop-shadow-md md:text-6xl">
           {title}
         </h1>
-        <p className="hero-reveal mt-5 max-w-lg text-lg text-[var(--cream-soft)] drop-shadow-sm" style={{ animationDelay: ".1s" }}>
+        <p className="hero-reveal mt-5 max-w-lg text-lg leading-relaxed text-[var(--cream-soft)] drop-shadow-sm" style={{ animationDelay: ".1s" }}>
           {subtitle}
         </p>
 
         <div className="hero-reveal mt-8 flex flex-wrap gap-3" style={{ animationDelay: ".2s" }}>
           <Link href="/#featured-services" className="btn btn-accent transition-transform duration-200 hover:-translate-y-0.5">
-            Book a forest service
+            Reserve your spot
           </Link>
           <Link href="/products" className="btn btn-outline bg-[var(--brand)]/55 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5">
             Visit the shop
           </Link>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          {categories.length > 0 && (
-            <nav aria-label="Browse by activity" className="hero-reveal flex max-w-xl flex-wrap gap-2" style={{ animationDelay: ".3s" }}>
-              {categories.slice(0, 6).map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/?category=${c.slug}#experiences`}
-                  className="rounded-full border border-[var(--cream)]/45 bg-[var(--brand)]/65 px-4 py-1.5 text-sm text-[var(--cream-soft)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--burnt-orange)] hover:bg-[var(--brand)]/90"
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </nav>
-          )}
+        {categories.length > 0 && (
+          <nav aria-label="Browse by activity" className="hero-reveal mt-8 flex max-w-xl flex-wrap gap-2" style={{ animationDelay: ".3s" }}>
+            {categories.slice(0, 6).map((c) => (
+              <Link
+                key={c.slug}
+                href={`/?category=${c.slug}#experiences`}
+                className="rounded-full border border-[var(--cream)]/45 bg-[var(--brand)]/65 px-4 py-1.5 text-sm text-[var(--cream-soft)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--burnt-orange)] hover:bg-[var(--brand)]/90"
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
+        )}
 
-          <span className="font-mono-tag hidden items-center gap-2 rounded-full border border-[var(--cream)]/45 bg-[var(--brand)]/75 px-3 py-1 text-[11px] uppercase text-[var(--cream)] backdrop-blur-sm transition-colors duration-300 group-hover:border-[var(--cream)]/80 md:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
-            Hartlaub&apos;s Turaco · Oloolua
-          </span>
-        </div>
+        <span className="font-mono-tag mt-8 hidden items-center gap-2 rounded-full border border-[var(--cream)]/45 bg-[var(--brand)]/75 px-3 py-1 text-[11px] uppercase text-[var(--cream)] backdrop-blur-sm transition-colors duration-300 group-hover:border-[var(--cream)]/80 md:inline-flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
+          Hartlaub&apos;s Turaco · Oloolua
+        </span>
       </div>
     </section>
   );

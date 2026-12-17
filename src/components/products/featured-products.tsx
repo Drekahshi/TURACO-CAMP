@@ -13,12 +13,18 @@ export function FeaturedProducts({ items }: { items: ProductCardData[] }) {
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono-tag text-xs uppercase text-[var(--burnt-orange)]">Community Marketplace</p>
-            <h2 id="featured-products-heading" className="font-display mt-1 text-3xl font-semibold">
-              From the forest shop
+            <p className="font-mono-tag text-xs uppercase tracking-widest text-[var(--burnt-orange)]">
+              Community Marketplace
+            </p>
+            <h2
+              id="featured-products-heading"
+              className="font-display mt-2 text-3xl font-semibold leading-tight"
+            >
+              Crafted in the forest
             </h2>
-            <p className="mt-1 text-[var(--ink-soft)]">
-              Raw honey, merchandise, and crafts made by local producers and community collectives.
+            <p className="mt-2 max-w-sm leading-relaxed text-[var(--ink-soft)]">
+              Raw honey, hand-woven goods, and seasonal crafts — made by the people who live and
+              work at the edge of Oloolua.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -26,7 +32,7 @@ export function FeaturedProducts({ items }: { items: ProductCardData[] }) {
               Browse all products
             </Link>
             <Link href="/products/sell" className="btn btn-accent">
-              Sell a product
+              List your product
             </Link>
           </div>
         </div>

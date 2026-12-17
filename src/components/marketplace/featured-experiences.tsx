@@ -8,21 +8,28 @@ import { coverStyle } from "./cover";
 export function FeaturedExperiences({ items }: { items: FeaturedExperienceData[] }) {
   if (items.length === 0) return null;
   return (
-    <section id="featured-services" aria-labelledby="featured-heading" className="mx-auto -mt-28 max-w-6xl px-4 md:-mt-36">
+    <section
+      id="featured-services"
+      aria-labelledby="featured-heading"
+      className="mx-auto -mt-28 max-w-6xl px-4 md:-mt-36"
+    >
       <div className="relative mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono-tag text-xs uppercase text-[var(--cream)]">
             Bookable Ecotourism Services
           </p>
-          <h2 id="featured-heading" className="font-display mt-1 text-2xl font-semibold text-white md:text-3xl">
-            Pick a forest service &amp; book your spot
+          <h2
+            id="featured-heading"
+            className="font-display mt-1 text-2xl font-semibold text-white md:text-3xl"
+          >
+            Step into the forest. Choose your adventure.
           </h2>
         </div>
         <Link
           href="/#experiences"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--cream)] hover:text-white"
         >
-          View all activities <ArrowRight aria-hidden size={16} />
+          See all activities <ArrowRight aria-hidden size={16} />
         </Link>
       </div>
 
@@ -38,7 +45,10 @@ export function FeaturedExperiences({ items }: { items: FeaturedExperienceData[]
               className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-lg shadow-[#133826]/10 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--sage)] hover:shadow-xl"
             >
               <Link href={`/experiences/${e.slug}`} className="block overflow-hidden">
-                <div className="relative aspect-[4/3] overflow-hidden" style={cover ? undefined : coverStyle(e.slug)}>
+                <div
+                  className="relative aspect-[4/3] overflow-hidden"
+                  style={cover ? undefined : coverStyle(e.slug)}
+                >
                   {cover && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -57,9 +67,11 @@ export function FeaturedExperiences({ items }: { items: FeaturedExperienceData[]
 
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <Link href={`/experiences/${e.slug}`} className="hover:underline">
-                  <h3 className="font-display text-xl font-semibold leading-snug text-[var(--ink)]">{e.title}</h3>
+                  <h3 className="font-display text-xl font-semibold leading-snug text-[var(--ink)]">
+                    {e.title}
+                  </h3>
                 </Link>
-                <p className="text-xs text-[var(--ink-soft)]">With {e.provider.displayName}</p>
+                <p className="text-xs text-[var(--ink-soft)]">Led by {e.provider.displayName}</p>
 
                 {nextSession && (
                   <Link
@@ -78,11 +90,13 @@ export function FeaturedExperiences({ items }: { items: FeaturedExperienceData[]
                   </span>
                   {price ? (
                     <span className="text-right">
-                      <span className="font-display text-lg font-semibold text-[var(--brand)]">{price}</span>{" "}
+                      <span className="font-display text-lg font-semibold text-[var(--brand)]">
+                        {price}
+                      </span>{" "}
                       <span className="text-[11px] text-[var(--ink-soft)]">{PRICING_UNIT_LABEL}</span>
                     </span>
                   ) : (
-                    <span className="text-xs font-medium text-[var(--ink-soft)]">Price TBD</span>
+                    <span className="text-xs font-medium text-[var(--ink-soft)]">Pricing coming</span>
                   )}
                 </div>
               </div>
@@ -93,14 +107,18 @@ export function FeaturedExperiences({ items }: { items: FeaturedExperienceData[]
                 </Link>
                 {bookable ? (
                   <Link
-                    href={nextSession ? `/experiences/${e.slug}/book?session=${nextSession.id}` : `/experiences/${e.slug}/book`}
+                    href={
+                      nextSession
+                        ? `/experiences/${e.slug}/book?session=${nextSession.id}`
+                        : `/experiences/${e.slug}/book`
+                    }
                     className="btn btn-accent min-h-10 px-3 text-sm"
                   >
                     Book now
                   </Link>
                 ) : (
-                  <span className="btn btn-accent min-h-10 px-3 text-sm" aria-disabled="true">
-                    Soon
+                  <span className="btn btn-accent min-h-10 px-3 text-sm opacity-55" aria-disabled="true">
+                    Coming soon
                   </span>
                 )}
               </div>
