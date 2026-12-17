@@ -112,6 +112,7 @@ model Experience {
   requirements       String?
   cancellationPolicy String?
   featured           Boolean             @default(false)
+  sortOrder          Int                 @default(0)
   status             ExperienceStatus    @default(DRAFT)
   deletedAt          DateTime?
   createdAt          DateTime            @default(now())

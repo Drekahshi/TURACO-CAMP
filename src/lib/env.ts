@@ -16,6 +16,7 @@ const envSchema = z.object({
   MPESA_CALLBACK_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   MPESA_WEBHOOK_SECRET: z.string().min(8).default("dev-mpesa-webhook-secret"),
   CRON_SECRET: z.string().min(8).default("dev-cron-secret"),
+  ADMIN_SECRET: z.string().min(8).default("dev-admin-secret"),
 });
 
 export const env = envSchema.parse({
@@ -30,4 +31,5 @@ export const env = envSchema.parse({
   MPESA_CALLBACK_BASE_URL: process.env.MPESA_CALLBACK_BASE_URL,
   MPESA_WEBHOOK_SECRET: process.env.MPESA_WEBHOOK_SECRET,
   CRON_SECRET: process.env.CRON_SECRET,
+  ADMIN_SECRET: process.env.ADMIN_SECRET,
 });

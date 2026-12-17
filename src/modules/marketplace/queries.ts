@@ -12,6 +12,7 @@ const cardSelect = {
   priceMinor: true,
   currency: true,
   featured: true,
+  sortOrder: true,
   category: { select: { name: true, slug: true } },
   provider: { select: { displayName: true } },
   media: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
@@ -65,7 +66,7 @@ export async function listCatalog(orgId: string, p: CatalogParams) {
     prisma.experience.findMany({
       where,
       select: cardSelect,
-      orderBy: [{ featured: "desc" }, { title: "asc" }],
+      orderBy: [{ featured: "desc" }, { sortOrder: "desc" }, { title: "asc" }],
       skip: (p.page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
